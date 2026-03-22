@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shelf
+      POSTGRES_USER: shelf
+      POSTGRES_PASSWORD: shelf
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shelf -d shelf"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm --filter @shelf/api prisma migrate deploy && pnpm --filter @shelf/api seed && pnpm --filter @shelf/api start:prod"
+    environment:
+      DATABASE_URL: postgresql://shelf:shelf@postgres:5432/shelf?schema=public
+      REDIS_URL: redis://redis:6379
+      PORT: 3000
+      JWT_SECRET: dev-secret
+      NODE_ENV: production
+    volumes:
+      - .:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm --filter @shelf/web build && pnpm --filter @shelf/web preview --host 0.0.0.0 --port 3001"
+    volumes:
+      - .:/app
+    depends_on:
+      - api
+    ports:
+      - "3001:3001"
+
+  admin:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm --filter @shelf/admin build && pnpm --filter @shelf/admin preview --host 0.0.0.0 --port 3002"
+    volumes:
+      - .:/app
+    depends_on:
+      - api
+    ports:
+      - "3002:3002"
+
+volumes:
+  postgres_data:
