@@ -1,0 +1,17 @@
+{
+  "name": "@shelf/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview"
+  },
+  "dependencies": {
+    "@shelf/shared": "workspace:*",
+    "nuxt": "^3.17.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

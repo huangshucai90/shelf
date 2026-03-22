@@ -1,0 +1,14 @@
+{
+  "name": "shelf-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.13.1",
+  "scripts": {
+    "dev:web": "pnpm --filter @shelf/web dev",
+    "dev:admin": "pnpm --filter @shelf/admin dev",
+    "dev:api": "pnpm --filter @shelf/api start:dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter @shelf/api test",
+    "test:e2e": "pnpm --filter @shelf/api test:e2e"
+  }
+}
